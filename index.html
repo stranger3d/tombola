@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tomboloni</title>
+<meta name="description" content="Giochiamo a tombola insieme: apri il link, scrivi il tuo nome e gioca.">
+<meta property="og:title" content="Tomboloni">
+<meta property="og:description" content="Apri il link, scrivi il tuo nome e gioca con noi.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f4f2">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lobster+Two:ital,wght@1,700&family=Old+Standard+TT:wght@700&display=swap">
+<style>
+:root{--gold:#a8a03a;--gold2:#8f8830;--red:#d93a56;--orange:#d9722a;--ink:#1c1c1e}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,Segoe UI,sans-serif;background:#2b2b2e;color:#eee;padding:10px;max-width:760px;margin:auto}
+h1{font-size:20px;margin:0 0 12px;font-weight:600;letter-spacing:.5px}
+.draw{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.big{width:110px;height:110px;border-radius:14px;background:var(--orange);color:#fff;font-size:64px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-variant-numeric:tabular-nums}
+.side{flex:1;min-width:0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:#444;color:#fff;cursor:pointer}
+button.main{background:var(--red);font-weight:600;font-size:17px;padding:14px 22px}
+button:disabled{opacity:.4}
+.hist{margin-top:8px;font-size:14px;color:#bbb;word-wrap:break-word}
+.hist b{color:#fff}
+.table{background:linear-gradient(160deg,#8e3238,#96303a 60%,#a3343a);border-radius:6px;padding:3% 3% 2.5%;margin-bottom:16px;container-type:inline-size;box-shadow:0 4px 12px #0007}
+.title{font:italic 700 15cqw/1.15 "Great Vibes",cursive;text-align:center;background:linear-gradient(#f6e7a1,#c99f3d);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400;font-style:normal;padding:0 1% 1%}
+.rule{height:2px;background:#d8b55a;margin:1% 0 3%}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+.pane{display:grid;grid-template-columns:repeat(5,1fr);gap:.9cqw;padding:1.2cqw;background:radial-gradient(circle at 30% 20%,#f4d8d4,#e6bab8);box-shadow:0 2px 3px #0006}
+.pane div{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f6ece8;color:#8e2430;font:700 4.3cqw/1 "Old Standard TT",Georgia,serif;box-shadow:0 .5cqw .3cqw #0007}
+.pane div.on{background:radial-gradient(circle,#ecd29a 0 52%,#c32129 55%);color:#b01a22;box-shadow:0 .9cqw .6cqw #0008,inset 0 0 0 .35cqw #9d151d;transform:translate(.5cqw,-.3cqw) scale(1.06)}
+.pane div.last{outline:3px solid #ffd95e;animation:drop .4s ease-out}
+@keyframes drop{from{transform:scale(1.8);opacity:0}}
+.sign{font:italic 700 5.5cqw/1 "Old Standard TT",Georgia,serif;color:#e8c972;text-align:right;margin-top:1%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px;font-size:14px}
+.bar label{display:flex;gap:6px;align-items:center;color:#ccc}
+.ch{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#ccc;margin:0 2px 5px;font-weight:600}
+.ch button{padding:3px 10px;font-size:12px}
+.wrap{margin-bottom:18px}
+.card{background:linear-gradient(120deg,var(--a),var(--b) 55%,var(--a));padding:1.6% 1.6% 2%;border-radius:9px;box-shadow:inset 0 1px 0 var(--h),inset 0 -2px 0 var(--d),0 4px 12px #0007;position:relative}
+.strip{display:grid;grid-template-columns:2fr 5fr 2fr;gap:1.6%;margin-bottom:.8%;container-type:inline-size}
+.strip div{height:11cqw;display:flex;align-items:center;justify-content:center;border-radius:2px;box-shadow:inset 0 2px 3px #0005;white-space:nowrap;overflow:hidden}
+.so{background:#d8702b;color:#fff;font:700 7.5cqw/1 Arial,Helvetica,sans-serif}
+.sw{background:#f4f2ec;color:#7c2229;font:700 8.4cqw/1 "Lobster Two",cursive;font-style:italic}
+.sc{background:#d8702b;color:#fff;font:italic 700 3.4cqw/1 Arial,Helvetica,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:0 .4%}
+.c{display:block;width:100%;height:auto;user-select:none;-webkit-tap-highlight-color:transparent}
+.c[data-v]{cursor:pointer}
+.c text{font:700 48px "Old Standard TT","Century Schoolbook",Georgia,serif;fill:#141414;text-anchor:middle}
+.sl{transform:translateY(-78px);transition:transform .25s ease-in-out}
+.c.m .sl{transform:translateY(0)}
+.badge{display:inline-block;background:#fff;color:#a01530;border-radius:6px;padding:1px 8px;margin-left:4px}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 22px;border-radius:12px;font-size:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;text-align:center}
+#toast.s{opacity:1}
+body{overflow-anchor:none;touch-action:manipulation;background:#f5f4f2;color:#1d1d1f}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 12px}
+h1{font:700 26px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:-.6px;margin:0}
+#net{font-size:12px;color:#6e6e73;display:flex;align-items:center;gap:6px}
+#net::before{content:"";width:7px;height:7px;border-radius:50%;background:#aaa}
+#net.on::before{background:#34c759}
+.panel{background:#fff;border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px #0000000d,0 8px 28px #0000000d}
+.draw{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.big{width:104px;height:104px;border-radius:28px;background:#b3202c;color:#fff;font:700 52px/1 -apple-system,system-ui,sans-serif;letter-spacing:-2px}
+.sm{min-width:0}
+#nap{font-size:21px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+#ita{font-size:14px;color:#6e6e73;margin-top:4px}
+button{background:#efeeec;color:#1d1d1f;border:0;border-radius:999px;padding:10px 16px;font-weight:600;transition:transform .1s}
+button:active{transform:scale(.97)}
+button.main{grid-column:1/-1;background:#1d1d1f;color:#fff;font-size:17px;padding:16px}
+button:disabled{opacity:.3}
+.hist{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:6px;overflow:hidden;font-size:13px;color:#6e6e73}
+.hist b{flex:none;width:30px;height:30px;border-radius:50%;background:#f2f1ef;color:#1d1d1f;display:flex;align-items:center;justify-content:center;font-size:13px}
+.hist span{margin-right:auto;white-space:nowrap}
+.players{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:#f2f1ef}
+.chip.now{background:#b3202c;color:#fff}
+.join{display:flex;gap:8px;width:100%}
+.join input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;background:#f2f1ef;border-radius:999px;padding:10px 16px}
+.join button,#create{background:#1d1d1f;color:#fff}
+#create{width:100%;padding:14px}
+.room{display:flex;align-items:center;gap:8px;width:100%;font-size:14px;color:#6e6e73}
+.room b{color:#1d1d1f;letter-spacing:2px;font-size:16px;margin-right:auto}
+button.chip{border:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:12px 0 16px;font-size:14px}
+.bar label{display:flex;gap:6px;align-items:center;color:#6e6e73;width:100%;justify-content:center}
+input[type=checkbox]{accent-color:#1d1d1f}
+.bar button{background:#fff;box-shadow:0 1px 2px #0000001a}
+.table{border-radius:20px}
+.ch{color:#1d1d1f}.ch button{background:#fff;box-shadow:0 1px 2px #0000001a}
+.badge{background:#1d1d1f;color:#fff;border-radius:999px}
+#toast{background:#1d1d1fee;color:#fff;border-radius:999px;font-size:17px;white-space:nowrap;box-shadow:0 10px 30px #0004}
+.big{position:relative;width:108px;height:108px;border-radius:50%;letter-spacing:0;font:700 50px/1 "Old Standard TT",Georgia,serif;color:#b0141c;
+background:radial-gradient(circle,transparent 0 56%,#b91d25 57% 70%,transparent 71%),repeating-linear-gradient(97deg,#0000 0 5px,#8a5a2014 5px 7px,#0000 7px 12px),radial-gradient(circle at 38% 32%,#f6e2b4,#e4c386 62%,#cfa766);
+box-shadow:0 1px 0 #b98d4f,0 3px 0 #a87d42,0 5px 0 #946b36,0 7px 0 #80592b,0 12px 14px #0005,inset 0 2px 2px #fff8,inset 0 -2px 3px #7a4f1c66;text-shadow:0 1px 0 #fff6}
+.big.pop{animation:tok .45s ease-out}
+@keyframes tok{0%{transform:translateY(-22px) rotate(-60deg) scale(1.15);opacity:0}70%{transform:translateY(3px) rotate(6deg);opacity:1}100%{transform:none}}
+</style>
+</head>
+<body>
+<header><h1>Tomboloni</h1><span id="net">Solo su questo telefono</span></header>
+<div id="toast"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<clipPath id="win"><rect x="8" y="104" width="84" height="82"/></clipPath>
+<clipPath id="slot"><rect x="0" y="0" width="100" height="106"/></clipPath>
+</defs></svg>
+<div class="panel players" id="players" hidden></div>
+<div class="draw panel">
+  <div class="big" id="last">–</div>
+  <div class="sm"><div id="nap">Pronti?</div><div id="ita">Si comincia!</div></div>
+  <button class="main" id="go">Estrai numero</button>
+  <div class="hist" id="hist"></div>
+</div>
+<div class="table"><div class="title">Tomboloni</div><div class="rule"></div>
+<div class="board" id="board"></div><div class="rule" style="margin:3% 0 1%"></div><div class="sign">Tomboloni</div></div>
+<div class="bar">
+  <button id="add">+ Cartella</button>
+  <button id="reset">Nuova partita</button>
+  <label><input type="checkbox" id="auto"> Segna in automatico</label>
+</div>
+<div id="cards"></div>
+
+<script src="mqtt.min.js"></script>
+<script>
+const SM=[["L'Italia", "L'Italia"], ["'A piccerella", "La bambina"], ["'A gatta", "La gatta"], ["'O puorco", "Il maiale"], ["'A mano", "La mano"], ["Chella ca guarda 'nterra", "Lei che guarda a terra"], ["'O vasetto", "Il vaso"], ["'A Maronna", "La Madonna"], ["'A figliata", "La figliolanza"], ["'E fasule", "I fagioli"], ["'E surice", "I topolini"], ["'O surdato", "Il soldato"], ["Sant'Antonio", "Sant'Antonio"], ["'O mbriaco", "L'ubriaco"], ["'O guaglione", "Il ragazzo"], ["'O culo", "Il sedere"], ["'A disgrazia", "La disgrazia"], ["'O sanghe", "Il sangue"], ["'A resata", "La risata"], ["'A festa", "La festa"], ["'A femmena annura", "La donna nuda"], ["'O pazzo", "Il pazzo"], ["'O scemo", "Lo sciocco"], ["'E gguardie", "Le guardie"], ["Natale", "Natale"], ["Nanninella", "Sant'Anna"], ["'O cantero", "Il pitale"], ["'E zizze", "Il seno"], ["'O pate d''e criature", "Il padre dei bambini"], ["'E palle d''o tenente", "Le palle del tenente"], ["'O padrone 'e casa", "Il padrone di casa"], ["'O capitone", "Il capitone"], ["L'anne 'e Cristo", "Gli anni di Cristo"], ["'A capa", "La testa"], ["L'aucielluzzo", "L'uccellino"], ["'E castagnelle", "Le nacchere"], ["'O monaco", "Il monaco"], ["'E mmazzate", "Le botte"], ["'A funa 'nganna", "La corda al collo"], ["'A paposcia", "L'ernia"], ["'O curtiello", "Il coltello"], ["'O ccafè", "Il caffè"], ["'A femmena 'ncopp' 'o balcone", "La donna al balcone"], ["'E ccancelle", "Il carcere"], ["'O vino buono", "Il vino buono"], ["'E denare", "I soldi"], ["'O muorto", "Il morto"], ["'O muorto che parla", "Il morto che parla"], ["'O piezzo 'e carne", "Il pezzo di carne"], ["'O ppane", "Il pane"], ["'O ciardino", "Il giardino"], ["'A mamma", "La mamma"], ["'O viecchio", "Il vecchio"], ["'O cappiello", "Il cappello"], ["'A museca", "La musica"], ["'A caruta", "La caduta"], ["'O scartellato", "Il gobbo"], ["'O paccotto", "L'imbroglio"], ["'E pile", "I peli"], ["'O lamiento", "Il lamento"], ["'O cacciatore", "Il cacciatore"], ["'O muorto acciso", "Il morto ammazzato"], ["'A sposa", "La sposa"], ["'A sciammeria", "La marsina"], ["'O chianto", "Il pianto"], ["'E ddoie zetelle", "Le due zitelle"], ["'O totaro dint' 'a chitarra", "Il totano nella chitarra"], ["'A zuppa cotta", "La zuppa cotta"], ["Sotto e 'ncoppa", "Sottosopra"], ["'O palazzo", "Il palazzo"], ["L'ommo 'e merda", "L'uomo spregevole"], ["'A meraviglia", "La meraviglia"], ["'O spitale", "L'ospedale"], ["'A rotta", "La grotta"], ["Pullecenella", "Pulcinella"], ["'A funtana", "La fontana"], ["'E riavule", "I diavoli"], ["'A bella figliola", "La bella ragazza"], ["'O mariuolo", "Il ladro"], ["'A vocca", "La bocca"], ["'E sciure", "I fiori"], ["'A tavula 'mbandita", "La tavola imbandita"], ["'O maletiempo", "Il maltempo"], ["'A cchiesa", "La chiesa"], ["L'aneme 'o priatorio", "Le anime del purgatorio"], ["'A puteca", "La bottega"], ["'E perucchie", "I pidocchi"], ["'E casecavalle", "I caciocavalli"], ["'A vecchia", "La vecchia"], ["'A paura", "La paura"]];
+const LV=['ambo','terno','quaterna','cinquina'];
+let S;
+const $=i=>document.getElementById(i);
+const COL=[['#a5942f','#948628','#d3c566','#6b601a'],['#3f7fbf','#336ea9','#8cbbe6','#204a75'],['#4a9a5c','#3d864e','#90cf9e','#275c34'],['#8a63b0','#78549c','#bb9bd8','#503769'],['#2b9b9b','#228787','#7fd0d0','#135a5a'],['#b0b4b9','#999da3','#dde0e3','#6d7177'],['#c9772f','#b56724','#eeb071','#7c4514'],['#c2608c','#ad4f7a','#e9a0c1','#77304f'],['#4a4d55','#3b3e45','#8b909b','#222429']];
+function newMeta(list){
+  const nos=list.map(m=>m.no);let no;do{no=1+Math.floor(Math.random()*48)}while(nos.includes(no));
+  const use=COL.map((_,c)=>list.filter(m=>m.col===c).length),min=Math.min(...use);
+  const free=use.map((u,c)=>u===min?c:-1).filter(c=>c>=0);
+  return{no,col:free[Math.floor(Math.random()*free.length)]};
+}
+function fixMeta(){
+  if(!S.meta){S.meta=[];while(S.meta.length<S.cards.length)S.meta.push(newMeta(S.meta))}
+}
+function genCard(){
+  for(;;){
+    const rows=[0,1,2].map(()=>{const s=new Set();while(s.size<5)s.add(Math.floor(Math.random()*9));return s});
+    const cnt=Array(9).fill(0);rows.forEach(r=>r.forEach(c=>cnt[c]++));
+    if(cnt.some(x=>!x))continue;
+    const card=[[],[],[]];
+    for(let c=0;c<9;c++){
+      const lo=c==0?1:c*10,hi=c==8?90:c*10+9;
+      const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);
+      const pick=[];while(pick.length<cnt[c])pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+      pick.sort((a,b)=>a-b);
+      let k=0;for(let r=0;r<3;r++)card[r][c]=rows[r].has(c)?pick[k++]:0;
+    }
+    return card;
+  }
+}
+function fresh(){return{drawn:[],cards:[genCard(),genCard()],marks:[[],[]],won:[{},{}],auto:false,gid:0}}
+const ROOM=decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+const KEY='tombola-'+(ROOM||'solo');
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function start(){S=store(KEY)||fresh();fixMeta();render();save();connect()}
+function save(){store(KEY,S);}
+
+/* Partita condivisa: ogni telefono si collega a piu' server MQTT pubblici e gratuiti.
+   Lo stato viaggia cifrato con una chiave ricavata dal codice della partita e resta
+   memorizzato sul server (retain), cosi' chi entra dopo o ricarica lo ritrova. */
+const BROKERS=window.TOMBOLA_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+let G=null,P=[],players={},links=[],ready=false,seen=null,key,base;
+const db=!!ROOM,GKEY='tombola-g-'+ROOM,PKEY='tombola-p-'+ROOM;
+let ME=store('tombola-me');if(!ME){ME={id:Math.random().toString(36).slice(2,10),name:''};store('tombola-me',ME)}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const online=()=>links.some(l=>l.ok);
+const newer=(a,b)=>{ // versione piu' recente, uguale su tutti i telefoni
+  if(!b)return true;
+  const x=[a.gid,a.drawn.length,a.rev],y=[b.gid,b.drawn.length,b.rev];
+  for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];
+  return JSON.stringify([a.turn,a.drawn])>JSON.stringify([b.turn,b.drawn]);
+};
+async function seal(o){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o))));
+  return btoa(String.fromCharCode(...iv,...ct));
+}
+async function unseal(t){
+  const b=Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));
+}
+async function send(topic,o,only){
+  const m=await seal(o);
+  (only?[only]:links).forEach(l=>{if(l.ok)l.c.publish(base+topic,m,{retain:true,qos:1})});
+}
+async function connect(){
+  if(!db)return;
+  const hash=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+  key=await crypto.subtle.importKey('raw',await hash('tombola-chiave:'+ROOM),'AES-GCM',false,['encrypt','decrypt']);
+  base='tombola-famiglia/'+[...await hash('tombola-stanza:'+ROOM)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')+'/';
+  G=store(GKEY)||{drawn:[],turn:'',gid:0,rev:0};
+  const mine=store(PKEY);if(mine)players[ME.id]=mine;
+  sortPlayers();render();open();
+  let hid=0;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)hid=Date.now();
+    else if(hid&&Date.now()-hid>15000)open(); // il telefono era in pausa: ricollega da capo
+  });
+}
+function open(){
+  links.forEach(l=>{l.dead=true;l.c.end(true)});
+  ready=false;
+  links=BROKERS.map(url=>{
+    const l={ok:false,g:null,p:{}};
+    l.c=mqtt.connect(url,{clientId:'tmb'+Math.random().toString(36).slice(2,14),clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:10000,queueQoSZero:false});
+    l.c.on('connect',()=>l.c.subscribe([base+'g',base+'p/+'],{qos:1},err=>{
+      if(err||l.dead)return;
+      l.ok=true;l.g=null;l.p={};status();
+      setTimeout(()=>{ // stato memorizzato arrivato: aggiorna questo server se e' rimasto indietro
+        if(l.dead||!l.ok)return;
+        if(G.gid&&(!l.g||newer(G,l.g)))send('g',G,l);
+        const me=players[ME.id];if(me&&!(l.p[ME.id]>=me.t))send('p/'+ME.id,me,l);
+        ready=true;if(!seen)seen=winSet();status();
+      },1500);
+    }));
+    l.c.on('close',()=>{l.ok=false;if(!l.dead)status()});
+    l.c.on('error',()=>{});
+    l.c.on('message',(t,m)=>receive(l,t.slice(base.length),m.toString()));
+    return l;
+  });
+  status();
+}
+function status(){
+  const on=online()&&ready;
+  $('net').textContent=on?'Partita condivisa':'Mi collego…';$('net').className=on?'on':'';render();
+}
+async function receive(l,t,m){
+  let d;try{d=await unseal(m)}catch(e){return}
+  if(l.dead||!d)return;
+  if(t==='g'){
+    if(!Array.isArray(d.drawn)||!Number.isFinite(d.gid)||!Number.isFinite(d.rev))return;
+    d.drawn=[...new Set(d.drawn.filter(n=>Number.isInteger(n)&&n>=1&&n<=90))];
+    if(!l.g||newer(d,l.g))l.g=d;
+    if(newer(d,G))setGame(d);
+  }else if(t.startsWith('p/')&&d.id===t.slice(2)&&Number.isFinite(d.t)){
+    l.p[d.id]=Math.max(l.p[d.id]||0,d.t);
+    if(d.t>(players[d.id]?.t||0))setPlayer({...d,name:String(d.name).slice(0,14),wins:Array.isArray(d.wins)?d.wins.filter(w=>[...LV,'tombola'].includes(w)):[]});
+  }
+}
+function setGame(d){G=d;store(GKEY,G);apply(G.drawn,G.gid)}
+function setPlayer(d){
+  players[d.id]=d;if(d.id===ME.id)store(PKEY,d);
+  sortPlayers();
+  const now=winSet();
+  if(seen)now.forEach(w=>{if(!seen.has(w)&&!w.startsWith(ME.id))toast(w.slice(w.indexOf('|')+1))});
+  if(seen)seen=new Set([...seen,...now]);
+  render();
+}
+const winSet=()=>new Set(P.filter(p=>p.wins.length).flatMap(p=>p.wins.map(w=>p.id+p.gid+'|'+p.name+': '+w.toUpperCase()+'!')));
+function sortPlayers(){P=Object.values(players).filter(p=>!p.gone).sort((a,b)=>a.joined-b.joined||a.id.localeCompare(b.id))}
+function publishPlayer(d){d.t=Math.max(Date.now(),(players[d.id]?.t||0)+1);setPlayer(d);send('p/'+d.id,d)}
+function apply(drawn,gid){
+  if(gid!==S.gid){S.gid=gid;S.marks=S.cards.map(()=>[]);S.won=S.cards.map(()=>({}));report()}
+  const added=drawn.filter(n=>!S.drawn.includes(n));
+  S.drawn=drawn;
+  if(added.length){if(S.auto)added.forEach(autoMark);S.cards.forEach((_,i)=>check(i));report()}
+  save();render();
+}
+function autoMark(n){S.cards.forEach((c,i)=>{if(c.flat().includes(n)&&!S.marks[i].includes(n)){S.marks[i].push(n);check(i)}})}
+const joined=()=>P.find(p=>p.id===ME.id);
+const holder=()=>P.find(p=>p.id===G?.turn)||P[0];
+const after=p=>P[(P.indexOf(p)+1)%P.length];
+const live=()=>online()&&ready;
+function report(){
+  if(!db||!joined())return;
+  const wins=[...new Set(S.won.flatMap(w=>Object.keys(w)))];
+  const me=joined();
+  if(me.gid===S.gid&&String([...me.wins].sort())===String([...wins].sort()))return;
+  publishPlayer({...me,gid:S.gid,wins});
+}
+function write(data){
+  if(!live()){toast('Aspetta il collegamento');return}
+  setGame({...data,rev:G.rev+1});send('g',G);
+}
+function join(name){
+  name=name.trim().slice(0,14);if(!name||!db)return;
+  if(!live()){toast('Aspetta il collegamento');return}
+  if(P.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==ME.id)){toast('Nome già usato');return}
+  ME.name=name;store('tombola-me',ME);
+  publishPlayer({id:ME.id,name,joined:Date.now(),wins:[],gid:S.gid});report();
+}
+const remove=p=>publishPlayer({...p,gone:true,wins:[]});
+async function invite(){
+  const url=location.href;
+  if(navigator.share){try{await navigator.share({title:'Tomboloni',text:'Giochiamo a tombola! Apri il link e scrivi il tuo nome:',url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);toast('Link copiato')}catch(e){prompt('Copia il link:',url)}
+}
+function create(){
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  location.hash=[...crypto.getRandomValues(new Uint32Array(7))].map(x=>A[x%A.length]).join('');
+}
+function renderPlayers(){
+  const box=$('players');if(!db){if(!box.innerHTML)box.innerHTML='<button id="create">Crea una partita da condividere</button><form class="join" id="enter"><input id="code" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Hai un codice?"><button>Vai</button></form>';box.hidden=false;return}
+  box.hidden=!G;if(box.hidden)return;
+  const h=holder();
+  const chips=`<div class="room">Partita <b>${ROOM}</b><button id="invite">Invita</button></div>`+P.map(p=>`<button class="chip ${p.id===h?.id?'now':''}" data-p="${esc(p.id)}">${esc(p.name)}${p.id===ME.id?' (tu)':''}</button>`).join('');
+  const typed=$('name')?.value??ME.name,focus=document.activeElement?.id==='name';
+  const html=chips+(joined()?(P.length>1?'<button id="leave">Esci</button>':''):`<form class="join" id="join"><input id="name" maxlength="14" placeholder="Il tuo nome" value="${esc(typed)}"><button>Entra</button></form>`);
+  if(renderPlayers.h===html)return;renderPlayers.h=html;box.innerHTML=html;
+  if(focus)$('name')?.focus({preventScroll:true});
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('s');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('s'),2800)}
+function check(i){
+  // nella partita condivisa valgono solo i numeri davvero estratti
+  const card=S.cards[i],m=new Set(db?S.marks[i].filter(n=>S.drawn.includes(n)):S.marks[i]);let tot=0;
+  card.forEach((row,r)=>{
+    const n=row.filter(x=>x&&m.has(x)).length;tot+=n;
+    for(let l=0;l<4;l++){const key=LV[l];
+      if(n>=l+2&&!S.won[i][key]){S.won[i][key]=1;toast(`Cartella ${S.meta[i].no}: ${key.toUpperCase()}!`)}}
+  });
+  if(tot==15&&!S.won[i].tombola){S.won[i].tombola=1;toast(`Cartella ${S.meta[i].no}: TOMBOLA! 🎉`)}
+}
+function draw(){
+  if(S.drawn.length>=90)return;
+  let n;do{n=1+Math.floor(Math.random()*90)}while(S.drawn.includes(n));
+  if(db&&G){
+    const h=holder();
+    if(!joined()||h.id!==ME.id||!live())return;
+    write({drawn:[...S.drawn,n],turn:after(h).id,gid:S.gid});
+  }else{S.drawn.push(n);if(S.auto)autoMark(n);save();render()}
+}
+function mark(i,n){
+  document.activeElement?.blur?.();const y=scrollY;requestAnimationFrame(()=>scrollTo(0,y));
+  const k=S.marks[i].indexOf(n);
+  if(k>=0)S.marks[i].splice(k,1);
+  else{S.marks[i].push(n);check(i)}
+  save();render();report();
+}
+function render(){
+  const d=S.drawn,last=d[d.length-1];
+  if($('last').textContent!==String(last??'–')){const t=$('last');t.textContent=last??'–';t.classList.remove('pop');void t.offsetWidth;if(last)t.classList.add('pop')}
+  const sm=last?SM[last-1]:['Pronti?','Si comincia!'];$('nap').textContent=sm[0];$('ita').textContent=sm[1];
+  const h=db&&G?holder():null,mine=!h||h.id===ME.id&&joined();
+  $('go').disabled=d.length>=90||db&&!(G&&live()&&joined()&&mine);
+  $('go').textContent=d.length>=90?'Finito!':db&&!live()?'Mi collego…':db&&G?(!joined()?'Entra per giocare':mine?'Tocca a te: estrai':'Tocca a '+h.name):'Estrai numero';
+  $('hist').innerHTML=d.length?`<span>${d.length} di 90</span>`+d.slice(-7,-1).reverse().map(n=>`<b>${n}</b>`).join(''):'<span>Nessun numero estratto</span>';
+  renderPlayers();
+  if(!$('skip')){$('reset').insertAdjacentHTML('afterend','<button id="skip" hidden>Salta turno</button>');$('skip').onclick=()=>{if(holder())write({drawn:S.drawn,turn:after(holder()).id,gid:S.gid})}}
+  $('skip').hidden=!(db&&G&&joined()&&P.length>1&&!mine);
+  $('auto').checked=!!S.auto;
+  if(render.d!==d.join()){render.d=d.join();$('board').innerHTML=[0,1,30,31,60,61].map((_,p)=>{
+    const base=Math.floor(p/2)*30+(p%2)*5;
+    return'<div class="pane">'+[0,10,20].flatMap(r=>[1,2,3,4,5].map(c=>{const n=base+r+c;return`<div class="${d.includes(n)?'on':''} ${n==last?'last':''}">${n}</div>`})).join('')+'</div>'}).join('')}
+  const sig=JSON.stringify([S.cards,S.meta]);
+  if(sig!==render.sig){render.sig=sig;$('cards').innerHTML=S.cards.map(cardHTML).join('')}
+  S.cards.forEach((card,i)=>{
+    $('w'+i).innerHTML=Object.keys(S.won[i]).map(k=>`<span class="badge">${k}</span>`).join('');
+    $('n'+i).textContent=S.meta[i].no;
+  });
+  document.querySelectorAll('[data-v]').forEach(e=>e.classList.toggle('m',S.marks[+e.dataset.i].includes(+e.dataset.v)));
+}
+const SHAPE='M39 8H61V90H92V186H8V90H39Z';
+function cell(n,i){
+  return`<svg class="c" viewBox="0 0 100 190" ${n?`data-i="${i}" data-v="${n}"`:''}>
+<path d="${SHAPE}" fill="#f4f2ec"/>
+<path d="M39 90V8H45V90ZM8 186V90H15V186Z" fill="#0002"/>`+(n?`<text x="50" y="154">${n}</text>
+<g clip-path="url(#win)"><g class="sl"><rect x="8" y="10" width="84" height="158" fill="#ee3a62" opacity=".72"/></g></g>
+<g clip-path="url(#slot)"><g class="sl"><rect x="39" y="90" width="22" height="80" fill="#d9466a"/></g></g>
+<g class="sl"><rect x="30" y="86" width="40" height="12" rx="3" fill="#cf2447"/><rect x="5" y="166" width="90" height="20" rx="4" fill="#cf2447"/><rect x="9" y="168" width="82" height="4" rx="2" fill="#ee5a78"/></g>`:'')+`</svg>`;
+}
+const skin=c=>{const[a,b,h,d]=COL[c];return`--a:${a};--b:${b};--h:${h};--d:${d}`};
+function cardHTML(card,i){
+  return`<div class="wrap"><div class="ch"><span>Cartella ${S.meta[i].no} <span id="w${i}"></span></span><span><button data-n="${i}">Cambia</button> <button data-x="${i}">✕</button></span></div>
+<div class="card" style="${skin(S.meta[i].col)}"><div class="strip"><div class="so" id="n${i}"></div><div class="sw">Tomboloni</div><div class="sc">Tomboloni</div></div>
+<div class="grid">${card.map(r=>r.map(n=>cell(n,i)).join('')).join('')}</div></div></div>`;
+}
+$('go').onclick=draw;
+$('add').onclick=()=>{S.cards.push(genCard());S.meta.push(newMeta(S.meta));S.marks.push([]);S.won.push({});save();render()};
+$('reset').onclick=()=>{
+  const b=$('reset');
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Nuova partita'},3000);return}
+  delete b.dataset.sure;b.textContent='Nuova partita';
+  const gid=Math.max(Date.now(),(G?.gid||0)+1);
+  if(db&&G){if(!joined()){toast('Entra prima nella partita');return}write({drawn:[],turn:ME.id,gid})}
+  else apply([],gid);
+};
+$('players').onsubmit=e=>{e.preventDefault();if(e.target.id==='enter'){const c=$('code').value.trim();if(c)location.hash=c}else join($('name').value)};
+$('players').onclick=e=>{
+  const id=e.target.id;
+  if(id==='create')create();
+  else if(id==='invite')invite();
+  else if(id==='leave'){if(live())remove(joined())}
+  else if(e.target.dataset.p&&e.target.dataset.p!==ME.id&&joined()&&live()){
+    const p=P.find(x=>x.id===e.target.dataset.p);
+    if(p&&confirm('Togliere '+p.name+' dalla partita?'))remove(p);
+  }
+};
+window.onhashchange=()=>location.reload();
+$('auto').onchange=e=>{S.auto=e.target.checked;save()};
+$('cards').onclick=e=>{
+  const t=e.target.closest('[data-v]');
+  if(t){mark(+t.dataset.i,+t.dataset.v);return}
+  const nb=e.target.closest('[data-n]');
+  if(nb){const i=+nb.dataset.n;S.cards[i]=genCard();S.meta[i]=newMeta(S.meta);S.marks[i]=[];S.won[i]={};save();render();return}
+  const xb=e.target.closest('[data-x]');
+  if(xb&&S.cards.length>1){const i=+xb.dataset.x;S.cards.splice(i,1);S.marks.splice(i,1);S.won.splice(i,1);S.meta.splice(i,1);save();render()}
+};
+start();
+</script>
+</body>
+</html>
