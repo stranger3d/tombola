@@ -9,6 +9,9 @@
 <meta property="og:description" content="Apri il link, scrivi il tuo nome e gioca con noi.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f5f4f2">
+<link rel="manifest" href="manifest.webmanifest">
+<script>/* iPhone: senza manifest l'icona in Home conserva il link con il codice della partita */
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('link[rel=manifest]').remove()</script>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lobster+Two:ital,wght@1,700&family=Old+Standard+TT:wght@700&display=swap">
@@ -80,7 +83,8 @@ button:disabled{opacity:.3}
 .join{display:flex;gap:8px;width:100%}
 .join input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;background:#f2f1ef;border-radius:999px;padding:10px 16px}
 .join button,#create{background:#1d1d1f;color:#fff}
-#create{width:100%;padding:14px}
+#create,#back{width:100%;padding:14px}
+#install{margin-left:auto;margin-right:10px;padding:7px 14px;font-size:13px}
 .room{display:flex;align-items:center;gap:8px;width:100%;font-size:14px;color:#6e6e73}
 .room b{color:#1d1d1f;letter-spacing:2px;font-size:16px;margin-right:auto}
 button.chip{border:0}
@@ -100,7 +104,7 @@ box-shadow:0 1px 0 #b98d4f,0 3px 0 #a87d42,0 5px 0 #946b36,0 7px 0 #80592b,0 12p
 </style>
 </head>
 <body>
-<header><h1>Tomboloni</h1><span id="net">Solo su questo telefono</span></header>
+<header><h1>Tomboloni</h1><button id="install" hidden>Installa</button><span id="net">Solo su questo telefono</span></header>
 <div id="toast"></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <clipPath id="win"><rect x="8" y="104" width="84" height="82"/></clipPath>
@@ -157,6 +161,8 @@ function genCard(){
 function fresh(){return{drawn:[],cards:[genCard(),genCard()],marks:[[],[]],won:[{},{}],auto:false,gid:0}}
 const ROOM=decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
 const KEY='tombola-'+(ROOM||'solo');
+if(ROOM)store('tombola-ultima',ROOM);
+const LAST=String(store('tombola-ultima')||'').replace(/[^A-Z0-9]/g,''); // l'app installata si apre senza codice
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function start(){S=store(KEY)||fresh();fixMeta();render();save();connect()}
 function save(){store(KEY,S);}
@@ -296,7 +302,7 @@ function create(){
   location.hash=[...crypto.getRandomValues(new Uint32Array(7))].map(x=>A[x%A.length]).join('');
 }
 function renderPlayers(){
-  const box=$('players');if(!db){if(!box.innerHTML)box.innerHTML='<button id="create">Crea una partita da condividere</button><form class="join" id="enter"><input id="code" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Hai un codice?"><button>Vai</button></form>';box.hidden=false;return}
+  const box=$('players');if(!db){if(!box.innerHTML)box.innerHTML=(LAST?`<button id="back">Torna alla partita ${LAST}</button>`:'')+'<button id="create">Crea una partita da condividere</button><form class="join" id="enter"><input id="code" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Hai un codice?"><button>Vai</button></form>';box.hidden=false;return}
   box.hidden=!G;if(box.hidden)return;
   const h=holder();
   const chips=`<div class="room">Partita <b>${ROOM}</b><button id="invite">Invita</button></div>`+P.map(p=>`<button class="chip ${p.id===h?.id?'now':''}" data-p="${esc(p.id)}">${esc(p.name)}${p.id===ME.id?' (tu)':''}</button>`).join('');
@@ -384,6 +390,7 @@ $('players').onsubmit=e=>{e.preventDefault();if(e.target.id==='enter'){const c=$
 $('players').onclick=e=>{
   const id=e.target.id;
   if(id==='create')create();
+  else if(id==='back')location.hash=LAST;
   else if(id==='invite')invite();
   else if(id==='leave'){if(live())remove(joined())}
   else if(e.target.dataset.p&&e.target.dataset.p!==ME.id&&joined()&&live()){
@@ -391,6 +398,10 @@ $('players').onclick=e=>{
     if(p&&confirm('Togliere '+p.name+' dalla partita?'))remove(p);
   }
 };
+let ask=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+$('install').onclick=()=>{$('install').hidden=true;ask?.prompt();ask=null};
 window.onhashchange=()=>location.reload();
 $('auto').onchange=e=>{S.auto=e.target.checked;save()};
 $('cards').onclick=e=>{

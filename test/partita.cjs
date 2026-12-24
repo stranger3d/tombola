@@ -5,7 +5,7 @@ const assert=(c,m)=>{if(!c)throw new Error('FALLITO: '+m);console.log('ok:',m)};
 (async()=>{
   const b=await chromium.launch(),errors=[];
   const phone=async n=>{
-    const c=await b.newContext(devices['iPhone 13']);
+    const c=await b.newContext(devices[n==='B'?'iPhone 13':'Pixel 7']);
     if(BROKERS)await c.addInitScript(x=>{window.TOMBOLA_BROKERS=x},BROKERS);
     const p=await c.newPage();p.on('pageerror',e=>errors.push(n+': '+e.message));p.on('dialog',d=>d.accept());return p;
   };
@@ -41,6 +41,12 @@ const assert=(c,m)=>{if(!c)throw new Error('FALLITO: '+m);console.log('ok:',m)};
   await A.uncheck('#auto');await A.evaluate(()=>S.cards[0][0].filter(Boolean).forEach(n=>mark(0,n)));
   assert(await A.evaluate(()=>!Object.keys(S.won[0]).length),'i numeri non estratti non fanno vincere');
   await B.click('#leave');await until(A,()=>P.length===1,null,'Nonna esce');
+  await B.goto(BASE);await B.click('#back');await until(B,u=>location.href===u,url,'si torna all\'ultima partita');
+  const s=await A.context().newCDPSession(A);
+  const e=(await s.send('Page.getInstallabilityErrors')).installabilityErrors.map(x=>x.errorId).filter(x=>x!=='in-incognito');
+  const m=await s.send('Page.getAppManifest');
+  assert(m.url&&!m.errors.length&&!e.length,'app installabile '+e);
+  assert(await B.locator('link[rel=manifest]').count()===0,'su iPhone resta il link della partita');
   assert(!errors.length,'nessun errore '+errors.join('; '));
   await b.close();
 })().catch(e=>{console.error(e.message);process.exit(1)});
